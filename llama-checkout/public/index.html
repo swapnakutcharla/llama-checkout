@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Llama Inc. | Plan trips with Llama Premium</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="brand"><span class="logo">L</span> Llama Inc.</div>
+    <span class="badge">Sandbox demo</span>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Your travel planning assistant, with superpowers.</h1>
+      <p>Llama plans trips for travelers in more than 100 countries. Upgrade to Llama Premium for unlimited trip planning, real time flight and hotel alerts, and offline itineraries.</p>
+    </section>
+
+    <div id="notice" class="notice" hidden></div>
+
+    <section class="plans">
+      <article class="plan">
+        <h2>Free</h2>
+        <p class="price">$0</p>
+        <ul>
+          <li>3 itineraries a month</li>
+          <li>Basic destination guides</li>
+        </ul>
+        <button class="btn ghost" disabled>Current plan</button>
+      </article>
+
+      <article class="plan featured">
+        <h2 id="plan-name">Llama Premium</h2>
+        <p class="price" id="plan-price">$9.99 <span>/ month</span></p>
+        <ul>
+          <li>Unlimited trip planning</li>
+          <li>Real time flight and hotel alerts</li>
+          <li>Offline itineraries</li>
+        </ul>
+        <form action="/create-checkout-session" method="POST">
+          <button class="btn" type="submit">Subscribe with Stripe Checkout</button>
+        </form>
+        <p class="fine">You'll be taken to a secure Stripe page. Cancel anytime.</p>
+      </article>
+    </section>
+
+    <section class="testing">
+      <h3>Try it in the sandbox</h3>
+      <p>Use Stripe's test card 4242 4242 4242 4242 with any future expiry date and any CVC. Try 4000 0000 0000 9995 to see a decline, or 4000 0025 0000 3155 to see 3D Secure.</p>
+      <h3>Recent webhook events</h3>
+      <ul id="events" class="events"><li>Loading...</li></ul>
+    </section>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    if (params.get('canceled')) {
+      const n = document.getElementById('notice');
+      n.textContent = 'Checkout was canceled. You have not been charged.';
+      n.hidden = false;
+    }
+
+    fetch('/config').then(r => r.json()).then(cfg => {
+      if (cfg.error) return;
+      document.getElementById('plan-name').textContent = cfg.product;
+      const amount = new Intl.NumberFormat(undefined, { style: 'currency', currency: cfg.currency }).format(cfg.amount / 100);
+      document.getElementById('plan-price').innerHTML = `${amount} <span>/ ${cfg.interval}</span>`;
+      if (cfg.trial_days > 0) {
+        document.querySelector('.featured .fine').textContent = `Start with a ${cfg.trial_days} day free trial. Cancel anytime.`;
+      }
+    }).catch(() => {});
+
+    function loadEvents() {
+      fetch('/events').then(r => r.json()).then(list => {
+        const ul = document.getElementById('events');
+        ul.innerHTML = list.length
+          ? list.map(e => `<li><code>${e.type}</code> <span>${new Date(e.created * 1000).toLocaleTimeString()}</span></li>`).join('')
+          : '<li>No events yet. Subscribe to see the lifecycle.</li>';
+      }).catch(() => {});
+    }
+    loadEvents();
+    setInterval(loadEvents, 5000);
+  </script>
+</body>
+</html>
