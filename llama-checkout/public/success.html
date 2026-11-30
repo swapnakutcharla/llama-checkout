@@ -29,9 +29,11 @@
       const s = await r.json();
       const status = document.getElementById('status');
       if (s.error) { status.textContent = 'We could not find that checkout session.'; return; }
-      status.textContent = s.access === 'active'
-        ? 'Payment confirmed. Premium features are unlocked.'
-        : 'Checkout complete. Waiting for the first invoice to be paid before unlocking premium features.';
+      status.textContent = s.access !== 'active'
+        ? 'Checkout complete. Waiting for the first invoice to be paid before unlocking premium features.'
+        : s.subscription_status === 'trialing'
+        ? 'Your free trial has started. Premium features are unlocked.'
+        : 'Payment confirmed. Premium features are unlocked.';
       const amount = new Intl.NumberFormat(undefined, { style: 'currency', currency: s.currency }).format(s.amount_total / 100);
       const dl = document.getElementById('details');
       dl.innerHTML = `<dt>Checkout</dt><dd>${s.status}</dd><dt>Subscription</dt><dd>${s.subscription_status}</dd><dt>Charged</dt><dd>${amount}</dd><dt>Access</dt><dd>${s.access}</dd>`;
