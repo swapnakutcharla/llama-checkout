@@ -11,7 +11,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
   process.exit(1);
 }
 
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY, { apiVersion: '2025-03-31.basil' });
 const PRICE_ID = process.env.PRICE_ID;
 const PRICE_LOOKUP_KEY = process.env.PRICE_LOOKUP_KEY || 'llama_plus_monthly';
 const TRIAL_DAYS = parseInt(process.env.TRIAL_DAYS || '0', 10);
